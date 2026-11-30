@@ -80,18 +80,52 @@ Validaciones y mensajes personalizados:
 - **Fecha de entrega**: opcional, se elige con `showDatePicker`; se puede
   guardar sin fecha y se puede quitar con el botón de limpiar.
 
-Los controladores se liberan en `dispose()`. **Guardar no crea un registro
-remoto**: el borrador solo vuelve a la lista, que muestra
-`Formulario válido: <título>`. El botón Cancelar regresa sin mensaje. La sesión
-10 conectará este borrador con `POST /tasks`.
+Los controladores se liberan en `dispose()`. Guardar devuelve el borrador; la
+lista lo envía con POST en la sesión 10 y muestra `Tarea creada`. El botón
+Cancelar regresa sin mensaje.
+
+## CRUD con API simulada (Sesión 10)
+
+TaskFlow realiza las tres operaciones de escritura y actualiza la lista solo
+después de recibir la respuesta:
+
+- **POST** `/todos`: cuerpo `{'title', 'completed': false, 'userId': 2}`.
+  El id lo devuelve JSONPlaceholder; descripción y prioridad se conservan solo
+  en la copia local.
+- **PATCH** `/todos/:id`: cuerpo `{'title', 'completed'}`. El detalle permite
+  editar el título con un diálogo que exige al menos 3 caracteres.
+- **DELETE** `/todos/:id`: el detalle pide confirmación antes de borrar; al
+  cancelar no se llama a la API.
+
+Los SnackBar de éxito (`Tarea creada`, `Tarea actualizada`) se muestran después
+del `await`. Si Dio falla, aparece `No se pudo crear la tarea`,
+`No se pudo actualizar` o `No se pudo eliminar la tarea`, nunca un éxito.
+
+**Persistencia simulada:** JSONPlaceholder responde como si hubiera escrito,
+pero no guarda los cambios. La tarea creada o editada vive en memoria hasta la
+siguiente recarga; al volver a consultar `GET /todos?userId=2` reaparecen los
+datos originales. Por eso una tarea "eliminada" puede volver a aparecer.
+
+### Evidencia
+
+Informe: `evidence/EVIDENCIA_SESION_10.md`. Capturas antes y después de cada
+operación:
+
+- `evidence/01-antes-crear.png` y `evidence/02-despues-crear.png`.
+- `evidence/03-antes-editar.png` y `evidence/04-despues-editar.png`.
+- `evidence/05-antes-eliminar.png` y `evidence/06-despues-eliminar.png`.
 
 ## Estructura
 
 - `lib/features/tasks/domain/task.dart`: modelo `Task` con `Task.fromJson`.
 - `lib/app/taskflow_app.dart`: lista, detalle, formulario y rutas con go_router.
 - `lib/features/tasks/presentation/task_form_screen.dart`: formulario y `TaskDraft`.
+- `lib/features/tasks/data/task_api_service.dart`: GET, POST, PATCH y DELETE.
+- `lib/features/tasks/data/remote_task_repository.dart`: escrituras + copia local.
+- `lib/features/tasks/presentation/tasks_view_model.dart`: CRUD y `notifyListeners`.
 - `test/widget_test.dart`: prueba de la pantalla de lista.
-- `test/task_form_test.dart`: pruebas de validación, retorno y cancelación.
+- `test/task_form_test.dart`: pruebas de validación y retorno del formulario.
+- `test/task_crud_test.dart`: pruebas de POST, PATCH, DELETE y errores.
 
 ## Ejecutar
 

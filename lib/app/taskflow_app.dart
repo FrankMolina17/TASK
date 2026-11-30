@@ -6,7 +6,8 @@ import '../features/tasks/presentation/task_detail_screen.dart';
 import '../features/tasks/presentation/task_form_screen.dart';
 import '../features/tasks/presentation/task_list_screen.dart';
 
-final GoRouter appRouter = GoRouter(
+/// Fábrica para crear un router por instancia de la app (útil en pruebas).
+GoRouter createAppRouter() => GoRouter(
   routes: [
     GoRoute(path: '/', builder: (context, state) => const TaskListScreen()),
     GoRoute(path: '/new', builder: (context, state) => const TaskFormScreen()),
@@ -20,8 +21,12 @@ final GoRouter appRouter = GoRouter(
   ],
 );
 
+final GoRouter appRouter = createAppRouter();
+
 class TaskFlowApp extends StatelessWidget {
-  const TaskFlowApp({super.key});
+  const TaskFlowApp({super.key, this.router});
+
+  final GoRouter? router;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +34,7 @@ class TaskFlowApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'TaskFlow',
       theme: appTheme,
-      routerConfig: appRouter,
+      routerConfig: router ?? appRouter,
     );
   }
 }

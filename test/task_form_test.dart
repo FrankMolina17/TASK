@@ -9,13 +9,11 @@ import 'package:taskflow/features/tasks/presentation/task_form_screen.dart';
 import 'package:taskflow/features/tasks/presentation/tasks_view_model.dart';
 
 Future<void> _openForm(WidgetTester tester) async {
-  // appRouter es compartido por las pruebas: se reinicia antes de cada una.
-  appRouter.go('/');
   final TaskRepository repository = LocalTaskRepository();
   await tester.pumpWidget(
     ChangeNotifierProvider<TasksViewModel>(
       create: (_) => TasksViewModel(repository),
-      child: const TaskFlowApp(),
+      child: TaskFlowApp(router: createAppRouter()),
     ),
   );
   await tester.pumpAndSettle();
@@ -88,10 +86,7 @@ void main() {
     await _choosePriority(tester, 'Alta');
     await _save(tester);
 
-    expect(
-      find.text('Formulario válido: Entregar informe de móviles'),
-      findsOneWidget,
-    );
+    expect(find.text('Tarea creada'), findsOneWidget);
   });
 
   testWidgets('Cancelar regresa sin mensaje de retorno', (
@@ -106,6 +101,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Mis tareas'), findsOneWidget);
-    expect(find.textContaining('Formulario válido:'), findsNothing);
+    expect(find.text('Tarea creada'), findsNothing);
+    expect(find.text('No se pudo crear la tarea'), findsNothing);
   });
 }

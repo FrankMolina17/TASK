@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Borrador temporal: todavía no se envía a la API (POST en la sesión 10).
+/// Borrador validado: la lista lo envía con POST al confirmar Guardar.
 class TaskDraft {
   const TaskDraft(this.title, this.description, this.priority, {this.dueDate});
 
