@@ -3,12 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import 'package:taskflow/app/taskflow_app.dart';
+import 'package:taskflow/core/task_failure.dart';
 import 'package:taskflow/features/tasks/data/local_task_repository.dart';
 import 'package:taskflow/features/tasks/data/task_repository.dart';
 import 'package:taskflow/features/tasks/domain/task.dart';
 import 'package:taskflow/features/tasks/presentation/tasks_view_model.dart';
 
 class FailingTaskRepository implements TaskRepository {
+  FailingTaskRepository({this.failure = const TaskFailure('Fallo de prueba')});
+
+  final TaskFailure failure;
+
   @override
   Future<List<Task>> getTasks() async => const [
     Task(
@@ -26,13 +31,13 @@ class FailingTaskRepository implements TaskRepository {
     String title,
     String description,
     String priority,
-  ) async => throw Exception('sin conexión');
+  ) async => throw failure;
 
   @override
-  Future<void> updateTask(Task task) async => throw Exception('sin conexión');
+  Future<void> updateTask(Task task) async => throw failure;
 
   @override
-  Future<void> deleteTask(int id) async => throw Exception('sin conexión');
+  Future<void> deleteTask(int id) async => throw failure;
 
   @override
   void save(Task task) {}
@@ -114,12 +119,17 @@ void main() {
   testWidgets('POST fallido no muestra mensaje de éxito', (
     WidgetTester tester,
   ) async {
-    await _pumpApp(tester, FailingTaskRepository());
+    await _pumpApp(
+      tester,
+      FailingTaskRepository(
+        failure: const TaskFailure('Revisa tu conexión a internet.'),
+      ),
+    );
     await _openForm(tester);
     await _fillForm(tester, 'Tarea que falla');
     await _submitForm(tester);
 
-    expect(find.text('No se pudo crear la tarea'), findsOneWidget);
+    expect(find.text('Revisa tu conexión a internet.'), findsOneWidget);
     expect(find.text('Tarea creada'), findsNothing);
     expect(find.text('Tarea que falla'), findsNothing);
   });
@@ -172,4 +182,103 @@ void main() {
     expect(find.text('Mis tareas'), findsOneWidget);
     expect(find.text('Personalizar la bienvenida de TaskFlow'), findsNothing);
   });
+
+  testWidgets('loadTasks muestra error de conexión y reintenta con éxito', (
+    WidgetTester tester,
+  ) async {
+    final repo = FlakyGetTasksRepository();
+    appRouter.go('/');
+    final viewModel = TasksViewModel(repo);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<TasksViewModel>.value(
+        value: viewModel,
+        child: TaskFlowApp(router: createAppRouter()),
+      ),
+    );
+    await viewModel.loadTasks();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Revisa tu conexión a internet.'), findsOneWidget);
+    expect(find.text('Reintentar'), findsOneWidget);
+
+    repo.shouldFail = false;
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Revisa tu conexión a internet.'), findsNothing);
+    expect(find.text('Tarea remota'), findsOneWidget);
+  });
+
+  testWidgets('loadTasks distingue respuesta HTTP del servidor', (
+    WidgetTester tester,
+  ) async {
+    final repo = FailingGetTasksRepository(
+      const TaskFailure('La API respondió con HTTP 404.'),
+    );
+    await _pumpApp(tester, repo, loadTasks: false);
+    await contextlessLoad(tester, repo);
+  });
+}
+
+class FlakyGetTasksRepository implements TaskRepository {
+  bool shouldFail = true;
+
+  @override
+  Future<List<Task>> getTasks() async {
+    if (shouldFail) {
+      throw const TaskFailure('Revisa tu conexión a internet.');
+    }
+    return const [
+      Task(
+        id: 99,
+        title: 'Tarea remota',
+        description: 'Descripción',
+        priority: 'Media',
+        isCompleted: false,
+        userId: 2,
+      ),
+    ];
+  }
+
+  @override
+  Future<Task> createTask(String t, String d, String p) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> updateTask(Task task) async => throw UnimplementedError();
+  @override
+  Future<void> deleteTask(int id) async => throw UnimplementedError();
+  @override
+  void save(Task task) {}
+}
+
+class FailingGetTasksRepository implements TaskRepository {
+  FailingGetTasksRepository(this.failure);
+  final TaskFailure failure;
+
+  @override
+  Future<List<Task>> getTasks() async => throw failure;
+
+  @override
+  Future<Task> createTask(String t, String d, String p) async =>
+      throw UnimplementedError();
+  @override
+  Future<void> updateTask(Task task) async => throw UnimplementedError();
+  @override
+  Future<void> deleteTask(int id) async => throw UnimplementedError();
+  @override
+  void save(Task task) {}
+}
+
+Future<void> contextlessLoad(WidgetTester tester, TaskRepository repo) async {
+  final viewModel = TasksViewModel(repo);
+  await tester.pumpWidget(
+    ChangeNotifierProvider<TasksViewModel>.value(
+      value: viewModel,
+      child: TaskFlowApp(router: createAppRouter()),
+    ),
+  );
+  await viewModel.loadTasks();
+  await tester.pumpAndSettle();
+  expect(find.text('La API respondió con HTTP 404.'), findsOneWidget);
+  expect(find.text('Reintentar'), findsOneWidget);
 }

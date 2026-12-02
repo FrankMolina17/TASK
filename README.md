@@ -47,7 +47,7 @@ La lista distingue cuatro estados:
 - **Carga**: se muestra un indicador circular mientras se espera la respuesta de la API.
 - **Éxito**: se dibuja una tarjeta por cada tarea remota. Se puede actualizar deslizando hacia abajo (pull to refresh) o con el botón de actualizar en la barra.
 - **Vacío**: cuando la API responde con una lista vacía (por ejemplo con `userId=9999`), se muestra el mensaje "Todavía no hay tareas para mostrar." y un botón Actualizar.
-- **Error**: cuando la petición falla (sin internet, timeout, etc.), se muestra el mensaje "No se pudieron cargar las tareas." y un botón Reintentar que vuelve a consultar sin reiniciar la app.
+- **Error**: cuando la petición falla, se muestra un mensaje de dominio y un botón Reintentar que vuelve a consultar sin reiniciar la app.
 
 El botón Reintentar solo aparece después de un error; Actualizar aparece cuando la respuesta fue válida pero no contiene tareas.
 
@@ -98,8 +98,8 @@ después de recibir la respuesta:
   cancelar no se llama a la API.
 
 Los SnackBar de éxito (`Tarea creada`, `Tarea actualizada`) se muestran después
-del `await`. Si Dio falla, aparece `No se pudo crear la tarea`,
-`No se pudo actualizar` o `No se pudo eliminar la tarea`, nunca un éxito.
+del `await`. Si la operación falla, la vista muestra el mensaje de `TaskFailure`
+(conexión, espera agotada o código HTTP) y nunca un éxito.
 
 **Persistencia simulada:** JSONPlaceholder responde como si hubiera escrito,
 pero no guarda los cambios. La tarea creada o editada vive en memoria hasta la
@@ -115,17 +115,34 @@ operación:
 - `evidence/03-antes-editar.png` y `evidence/04-despues-editar.png`.
 - `evidence/05-antes-eliminar.png` y `evidence/06-despues-eliminar.png`.
 
+## Manejo de errores (Sesión 11)
+
+`TaskFailure` en `lib/core/task_failure.dart` encapsula mensajes comprensibles
+para la vista; los detalles técnicos solo van a `debugPrint`.
+
+`RemoteTaskRepository` traduce `DioException` y `FormatException`:
+
+- `connectionTimeout` / `receiveTimeout` → `El servidor tardó demasiado.`
+- `response.statusCode != null` → `La API respondió con HTTP <código>.`
+- otra `DioException` → `Revisa tu conexión a internet.`
+- `FormatException` → `La API devolvió datos inesperados.`
+
+`TasksViewModel` captura `TaskFailure` al cargar, expone `isSaving` para
+deshabilitar acciones mientras hay una escritura en curso y evita envíos
+repetidos. La vista muestra el mensaje y permite reintentar la carga.
+
 ## Estructura
 
+- `lib/core/task_failure.dart`: excepción de dominio con mensaje para la UI.
 - `lib/features/tasks/domain/task.dart`: modelo `Task` con `Task.fromJson`.
 - `lib/app/taskflow_app.dart`: lista, detalle, formulario y rutas con go_router.
 - `lib/features/tasks/presentation/task_form_screen.dart`: formulario y `TaskDraft`.
 - `lib/features/tasks/data/task_api_service.dart`: GET, POST, PATCH y DELETE.
-- `lib/features/tasks/data/remote_task_repository.dart`: escrituras + copia local.
-- `lib/features/tasks/presentation/tasks_view_model.dart`: CRUD y `notifyListeners`.
+- `lib/features/tasks/data/remote_task_repository.dart`: escrituras + copia local + mapeo de errores.
+- `lib/features/tasks/presentation/tasks_view_model.dart`: CRUD, `isSaving` y errores de dominio.
 - `test/widget_test.dart`: prueba de la pantalla de lista.
 - `test/task_form_test.dart`: pruebas de validación y retorno del formulario.
-- `test/task_crud_test.dart`: pruebas de POST, PATCH, DELETE y errores.
+- `test/task_crud_test.dart`: pruebas de POST, PATCH, DELETE, errores y reintento.
 
 ## Ejecutar
 
