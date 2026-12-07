@@ -131,9 +131,39 @@ para la vista; los detalles técnicos solo van a `debugPrint`.
 deshabilitar acciones mientras hay una escritura en curso y evita envíos
 repetidos. La vista muestra el mensaje y permite reintentar la carga.
 
+## Pruebas sin conexión (Sesión 12)
+
+La suite de `flutter test` no consulta JSONPlaceholder: los tests de ViewModel y
+widget usan `test/fake_task_repository.dart`, un repositorio en memoria.
+
+- `test/task_model_test.dart`: convierte el JSON remoto al modelo de seis campos.
+- `test/tasks_view_model_test.dart`: lista vacía y propagación de un fallo simulado.
+- `test/task_widgets_test.dart`: validación del formulario y estado vacío de la lista.
+- `test/user_preferences_test.dart`: lectura, guardado y recuperación de preferencias.
+
+## Preferencia de nombre (Sesión 13)
+
+El botón de configuración de la barra de la lista abre `/settings`. Allí se lee y
+escribe `user_name` con `SharedPreferencesAsync` mediante
+`lib/core/user_preferences.dart`; si no hay valor guardado se usa `Estudiante`.
+El nombre se conserva al cerrar y volver a abrir la aplicación.
+
+Esta preferencia es local y no representa una sesión autenticada: no se guardan
+contraseñas ni tokens en `shared_preferences`.
+
+### Evidencia
+
+Informe: `evidence/EVIDENCIA_SESION_13.md`. Capturas antes y después de
+reiniciar la aplicación:
+
+- `evidence/10-antes-reiniciar.png`.
+- `evidence/11-despues-reiniciar.png`.
+
 ## Estructura
 
 - `lib/core/task_failure.dart`: excepción de dominio con mensaje para la UI.
+- `lib/core/user_preferences.dart`: lectura y escritura del nombre local.
+- `lib/core/settings_screen.dart`: pantalla de configuración del nombre.
 - `lib/features/tasks/domain/task.dart`: modelo `Task` con `Task.fromJson`.
 - `lib/app/taskflow_app.dart`: lista, detalle, formulario y rutas con go_router.
 - `lib/features/tasks/presentation/task_form_screen.dart`: formulario y `TaskDraft`.
@@ -143,6 +173,8 @@ repetidos. La vista muestra el mensaje y permite reintentar la carga.
 - `test/widget_test.dart`: prueba de la pantalla de lista.
 - `test/task_form_test.dart`: pruebas de validación y retorno del formulario.
 - `test/task_crud_test.dart`: pruebas de POST, PATCH, DELETE, errores y reintento.
+- `test/fake_task_repository.dart`: doble en memoria para pruebas sin red.
+- `test/user_preferences_test.dart`: persistencia local del nombre mostrado.
 
 ## Ejecutar
 
