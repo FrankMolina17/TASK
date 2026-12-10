@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/task_failure.dart';
 import 'task_form_screen.dart';
+import 'task_search_controls.dart';
 import 'tasks_view_model.dart';
 
 class TaskListScreen extends StatelessWidget {
@@ -112,29 +113,50 @@ class TaskListScreen extends StatelessWidget {
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: () => context.read<TasksViewModel>().loadTasks(),
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
-        itemCount: viewModel.tasks.length,
-        itemBuilder: (context, index) {
-          final task = viewModel.tasks[index];
-          return Card(
-            child: ListTile(
-              leading: Icon(
-                task.isCompleted
-                    ? Icons.check_circle
-                    : Icons.radio_button_unchecked,
+    return Column(
+      children: [
+        const TaskSearchControls(),
+        if (viewModel.visibleTasks.isEmpty)
+          const Expanded(
+            child: Center(child: Text('No hay resultados para estos filtros.')),
+          )
+        else
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => context.read<TasksViewModel>().loadTasks(),
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                itemCount: viewModel.visibleTasks.length,
+                itemBuilder: (context, index) {
+                  final task = viewModel.visibleTasks[index];
+                  final statusLabel = task.isCompleted
+                      ? 'Completada'
+                      : 'Pendiente';
+                  return Card(
+                    child: ListTile(
+                      leading: Icon(
+                        task.isCompleted
+                            ? Icons.check_circle
+                            : Icons.radio_button_unchecked,
+                        semanticLabel: statusLabel,
+                      ),
+                      title: Text(task.title),
+                      subtitle: Text(
+                        'Prioridad: ${task.priority} · $statusLabel',
+                      ),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        semanticLabel: 'Ver detalle',
+                      ),
+                      onTap: () => context.push('/task/${task.id}'),
+                    ),
+                  );
+                },
               ),
-              title: Text(task.title),
-              subtitle: Text('Prioridad: ${task.priority}'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/task/${task.id}'),
             ),
-          );
-        },
-      ),
+          ),
+      ],
     );
   }
 }

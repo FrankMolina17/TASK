@@ -14,6 +14,48 @@ void main() {
     expect(model.errorMessage, isNull);
   });
 
+  test(
+    'visibleTasks filtra por título y pendientes sin borrar la lista',
+    () async {
+      final model = TasksViewModel(
+        FakeTaskRepository([
+          const Task(
+            id: 1,
+            title: 'Leer documentación',
+            description: 'Revisar Flutter',
+            priority: 'Alta',
+            isCompleted: false,
+            userId: 1,
+          ),
+          const Task(
+            id: 2,
+            title: 'Preparar evidencia',
+            description: 'Capturas',
+            priority: 'Baja',
+            isCompleted: true,
+            userId: 1,
+          ),
+        ]),
+      );
+      await model.loadTasks();
+
+      model.setQuery('LEER');
+      expect(model.tasks, hasLength(2));
+      expect(model.visibleTasks, hasLength(1));
+      expect(model.visibleTasks.single.title, 'Leer documentación');
+
+      model.setQuery('');
+      model.setOnlyPending(true);
+      expect(model.visibleTasks, hasLength(1));
+      expect(model.visibleTasks.single.isCompleted, isFalse);
+
+      model.clearFilters();
+      expect(model.query, isEmpty);
+      expect(model.onlyPending, isFalse);
+      expect(model.visibleTasks, hasLength(2));
+    },
+  );
+
   test('loadTasks propaga el error cuando getTasks falla', () async {
     final failingRepo = _FailingFakeTaskRepository();
     final model = TasksViewModel(failingRepo);

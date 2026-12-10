@@ -113,6 +113,11 @@ void main() {
     await _submitForm(tester);
 
     expect(find.text('Tarea creada'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Tarea creada por POST'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Tarea creada por POST'), findsOneWidget);
   });
 
