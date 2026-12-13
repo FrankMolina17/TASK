@@ -6,6 +6,8 @@ El usuario objetivo es un estudiante que planifica entregas semanales. La app co
 
 JSONPlaceholder no guarda los cambios de forma permanente. Crear, editar o eliminar actualiza la copia en memoria y la interfaz; al volver a cargar la lista, la API devuelve otra vez sus datos originales.
 
+La presentación escrita de la entrega final está en [`docs/entrega-final.md`](docs/entrega-final.md), con las capturas en `docs/capturas/` y la forma de entrega del APK.
+
 ## Requisitos
 
 - Flutter SDK compatible con Dart `^3.13.7` (el proyecto se desarrolló con Flutter stable y Dart 3.13.7).
