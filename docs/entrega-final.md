@@ -4,9 +4,10 @@
 
 - **Repositorio:** https://github.com/FrankMolina17/TASK
 - **APK:** archivo `app-release.apk` (54.1 MB), compilado con `flutter build apk --release`. Se adjunta como archivo en la entrega del aula virtual; la copia local está en `build/app/outputs/flutter-apk/app-release.apk`.
+- **SHA-256 del APK:** `730ef549eb023b2fd7e02316d7f2b0ac0070a100fa4bfcde363f011d606c5dfd`.
 - **Problema que resuelve:** un estudiante necesita organizar sus entregas académicas y saber con claridad qué actividades siguen pendientes. TaskFlow reúne la lista de tareas, su detalle, la creación, edición y eliminación en una sola aplicación.
 - **Usuario objetivo:** estudiante que planifica entregas semanales y consulta sus pendientes desde el teléfono.
-- **Historial:** el repositorio muestra **17 commits** del curso antes de este commit final, por encima del mínimo de 16.
+- **Historial:** el repositorio muestra **19 commits** del curso, por encima del mínimo de 16.
 
 ## 2. Resultado de la aplicación
 
@@ -34,8 +35,9 @@ Sin conexión, la lista muestra `Revisa tu conexión a internet.` y el botón **
   - `POST /todos`: crea una tarea con `title`, `completed` y `userId`.
   - `PATCH /todos/:id`: actualiza `title` y `completed`.
   - `DELETE /todos/:id`: elimina la tarea.
-- **Flujo comprobado:** se abrió la lista remota, se consultó el detalle de una tarea y se validó el formulario; también se provocó un error sin conexión y se recuperó con **Reintentar**.
-- **Pruebas:** `flutter analyze` terminó con **No issues found** y `flutter test` aprobó **23 pruebas** sin consultar la API real.
+- **Flujo comprobado:** se abrió la lista remota, se consultó el detalle de una tarea, se marcó como completada con `PATCH` y se validó el formulario; también se provocó un error sin conexión y se recuperó con **Reintentar**.
+- **Pruebas:** `flutter analyze` terminó con **No issues found** y `flutter test` aprobó **27 pruebas** sin consultar la API real.
+- **Integración continua:** `.github/workflows/flutter.yml` verifica formato, análisis, pruebas y compilación del APK en cada push a `main`.
 - **Limitación conocida:** JSONPlaceholder simula las escrituras. Crear, editar o eliminar actualiza la copia en memoria y la interfaz, pero al recargar la lista reaparecen los datos originales del usuario 2. La preferencia del nombre sí se conserva en el dispositivo con `SharedPreferencesAsync`.
 
 ## 4. Instalación del APK
@@ -53,4 +55,12 @@ También se puede instalar directamente el archivo generado:
 adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
-El APK release fue compilado e instalado en el emulador Pixel 7 para comprobar la lista, el detalle, el formulario y la recuperación después de un error.
+El APK release fue compilado e instalado en el emulador Pixel 7 para comprobar la lista, el detalle, el cambio a completada, el formulario y la recuperación después de un error.
+
+Para verificar la integridad del archivo entregado:
+
+```bash
+shasum -a 256 build/app/outputs/flutter-apk/app-release.apk
+```
+
+El resultado debe coincidir con el SHA-256 indicado en la sección 1.
