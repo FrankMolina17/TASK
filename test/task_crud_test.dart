@@ -9,6 +9,8 @@ import 'package:taskflow/features/tasks/data/task_repository.dart';
 import 'package:taskflow/features/tasks/domain/task.dart';
 import 'package:taskflow/features/tasks/presentation/tasks_view_model.dart';
 
+import 'fake_task_repository.dart';
+
 class FailingTaskRepository implements TaskRepository {
   FailingTaskRepository({this.failure = const TaskFailure('Fallo de prueba')});
 
@@ -154,6 +156,53 @@ void main() {
 
     expect(find.text('Tarea actualizada'), findsOneWidget);
     expect(find.text('Título editado por PATCH'), findsOneWidget);
+  });
+
+  testWidgets('marcar completada actualiza el detalle y el repositorio', (
+    WidgetTester tester,
+  ) async {
+    final repository = FakeTaskRepository([
+      const Task(
+        id: 1,
+        title: 'Tarea pendiente',
+        description: 'Descripción',
+        priority: 'Media',
+        isCompleted: false,
+        userId: 1,
+      ),
+    ]);
+    await _pumpApp(tester, repository);
+    await tester.tap(find.text('Tarea pendiente'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.widgetWithText(ElevatedButton, 'Marcar como completada'),
+    );
+    await _advanceAfterAction(tester);
+
+    expect(find.text('Estado: completada'), findsOneWidget);
+    expect(repository.items.single.isCompleted, isTrue);
+  });
+
+  testWidgets('un fallo al completar muestra el error y conserva el estado', (
+    WidgetTester tester,
+  ) async {
+    await _pumpApp(
+      tester,
+      FailingTaskRepository(
+        failure: const TaskFailure('No se pudo actualizar la tarea.'),
+      ),
+    );
+    await tester.tap(find.text('Tarea remota'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.widgetWithText(ElevatedButton, 'Marcar como completada'),
+    );
+    await _advanceAfterAction(tester);
+
+    expect(find.text('No se pudo actualizar la tarea.'), findsOneWidget);
+    expect(find.text('Estado: pendiente'), findsOneWidget);
   });
 
   testWidgets('Cancelar el diálogo de DELETE conserva la tarea', (

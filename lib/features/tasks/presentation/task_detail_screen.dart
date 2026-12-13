@@ -38,16 +38,40 @@ class TaskDetailScreen extends StatelessWidget {
                 ElevatedButton(
                   onPressed: viewModel.isSaving
                       ? null
-                      : () {
-                          context.read<TasksViewModel>().toggleCompleted(
-                            task.id,
-                          );
+                      : () async {
+                          try {
+                            await context
+                                .read<TasksViewModel>()
+                                .toggleCompleted(task.id);
+                          } on TaskFailure catch (failure) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(failure.message)),
+                              );
+                            }
+                          } catch (_) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Ocurrió un problema inesperado.',
+                                  ),
+                                ),
+                              );
+                            }
+                          }
                         },
-                  child: Text(
-                    task.isCompleted
-                        ? 'Marcar como pendiente'
-                        : 'Marcar como completada',
-                  ),
+                  child: viewModel.isSaving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(
+                          task.isCompleted
+                              ? 'Marcar como pendiente'
+                              : 'Marcar como completada',
+                        ),
                 ),
                 const SizedBox(height: 12),
                 ElevatedButton(

@@ -56,6 +56,37 @@ void main() {
     },
   );
 
+  test('toggleCompleted actualiza el estado y persiste el cambio', () async {
+    final repository = FakeTaskRepository([
+      const Task(
+        id: 1,
+        title: 'Leer documentación',
+        description: 'Revisar Flutter',
+        priority: 'Alta',
+        isCompleted: false,
+        userId: 1,
+      ),
+    ]);
+    final model = TasksViewModel(repository);
+    await model.loadTasks();
+
+    await model.toggleCompleted(1);
+
+    expect(model.findTask(1)!.isCompleted, isTrue);
+    expect(repository.items.single.isCompleted, isTrue);
+    expect(model.isSaving, isFalse);
+  });
+
+  test('toggleCompleted conserva el estado si updateTask falla', () async {
+    final model = TasksViewModel(_FailingUpdateFakeTaskRepository());
+    await model.loadTasks();
+
+    await expectLater(model.toggleCompleted(1), throwsA(isA<TaskFailure>()));
+
+    expect(model.findTask(1)!.isCompleted, isFalse);
+    expect(model.isSaving, isFalse);
+  });
+
   test('loadTasks propaga el error cuando getTasks falla', () async {
     final failingRepo = _FailingFakeTaskRepository();
     final model = TasksViewModel(failingRepo);
@@ -80,6 +111,37 @@ class _FailingFakeTaskRepository implements TaskRepository {
 
   @override
   Future<void> updateTask(Task task) async => throw UnimplementedError();
+
+  @override
+  Future<void> deleteTask(int id) async => throw UnimplementedError();
+
+  @override
+  void save(Task task) {}
+}
+
+class _FailingUpdateFakeTaskRepository implements TaskRepository {
+  @override
+  Future<List<Task>> getTasks() async => const [
+    Task(
+      id: 1,
+      title: 'Tarea de prueba',
+      description: 'Descripción',
+      priority: 'Media',
+      isCompleted: false,
+      userId: 1,
+    ),
+  ];
+
+  @override
+  Future<Task> createTask(
+    String title,
+    String description,
+    String priority,
+  ) async => throw UnimplementedError();
+
+  @override
+  Future<void> updateTask(Task task) async =>
+      throw const TaskFailure('Fallo simulado en updateTask');
 
   @override
   Future<void> deleteTask(int id) async => throw UnimplementedError();

@@ -71,16 +71,27 @@ class TasksViewModel extends ChangeNotifier {
     return null;
   }
 
-  void toggleCompleted(int id) {
+  /// Cambia el estado y espera la respuesta de la API.
+  ///
+  /// Si la escritura falla, la lista local conserva el estado anterior y la
+  /// excepción se propaga para que la pantalla muestre el error.
+  Future<void> toggleCompleted(int id) async {
+    if (isSaving) return;
     final current = findTask(id);
     if (current == null) return;
     final updated = current.copyWith(isCompleted: !current.isCompleted);
-    _repository.save(updated);
-    _tasks = [
-      for (final task in _tasks)
-        if (task.id == id) updated else task,
-    ];
+    isSaving = true;
     notifyListeners();
+    try {
+      await _repository.updateTask(updated);
+      _tasks = [
+        for (final task in _tasks)
+          if (task.id == id) updated else task,
+      ];
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
   }
 
   /// Las excepciones se propagan: la pantalla decide qué mensaje mostrar.
