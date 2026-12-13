@@ -1,5 +1,7 @@
 # TaskFlow
 
+![Flutter CI](https://github.com/FrankMolina17/TASK/actions/workflows/flutter.yml/badge.svg)
+
 TaskFlow es una aplicación Flutter para que un estudiante organice actividades académicas y distinga cuáles siguen pendientes.
 
 El usuario objetivo es un estudiante que planifica entregas semanales. La app consulta tareas de una API pública, permite crear, editar y eliminar mientras la sesión está abierta, buscar por título, filtrar pendientes y guardar un nombre local.
@@ -109,19 +111,23 @@ flutter test
 | Archivo | Qué comprueba |
 | --- | --- |
 | `test/task_model_test.dart` | Conversión del JSON remoto al modelo de seis campos. |
-| `test/tasks_view_model_test.dart` | Lista vacía, error simulado y filtros sin borrar la lista original. |
+| `test/tasks_view_model_test.dart` | Lista vacía, error simulado, filtros y cambio de estado con PATCH. |
 | `test/task_widgets_test.dart` | Validación del título y estado vacío de la lista. |
 | `test/task_form_test.dart` | Título, descripción, prioridad y fecha opcional. |
-| `test/task_crud_test.dart` | Crear, editar, eliminar, error y reintento. |
+| `test/task_crud_test.dart` | Crear, editar, completar, eliminar, error y reintento. |
 | `test/user_preferences_test.dart` | Lectura y guardado del nombre. |
 | `test/widget_test.dart` | Lista local y navegación al detalle. |
 
-Resultado de la última comprobación (2026-12-09):
+Resultado de la última comprobación (2026-12-13):
 
 - `dart format lib test`: 0 archivos modificados.
 - `flutter analyze`: **No issues found**.
-- `flutter test`: **23 pruebas aprobadas**.
+- `flutter test`: **27 pruebas aprobadas**.
 - `git diff --check`: sin errores de espacios.
+
+El flujo de integración continua está en `.github/workflows/flutter.yml`: en cada
+push a `main` verifica formato, análisis, pruebas y compila el APK release como
+artefacto descargable.
 
 ## Capturas
 
